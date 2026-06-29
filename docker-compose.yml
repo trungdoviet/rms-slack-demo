@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: rms_slack_demo
+    ports:
+      - "8000:8000"
+    volumes:
+      # Maps local directory 'cv_uploads' on host to '/app/cvs' inside the container
+      # This allows you to drop CV PDFs on your local host machine, and the watcher
+      # inside Docker will instantly parse it and alert Slack.
+      - ./cv_uploads:/app/cvs
+      # Persistence for SQLite database file
+      - ./data:/app/data
+    env_file:
+      - .env
+    restart: always

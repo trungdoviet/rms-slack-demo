@@ -1,0 +1,7 @@
+fastapi==0.110.0
+uvicorn[standard]==0.28.0
+slack_sdk==3.27.1
+pypdf==4.1.0
+google-generativeai==0.4.1
+python-dotenv==1.0.1
+watchdog==4.0.0

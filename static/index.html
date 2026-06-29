@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employment Hero - Slack-Native RMS Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glow-container">
+        <div class="glow-orb glow-orb-1"></div>
+        <div class="glow-orb glow-orb-2"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="logo-area">
+                <span class="eh-logo">e h</span>
+                <div class="logo-text">
+                    <span class="company-name">employment hero</span>
+                    <span class="badge">Slack-Native RMS Demo</span>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <button class="nav-btn active" data-tab="candidates-tab">Candidates</button>
+                <button class="nav-btn" data-tab="settings-tab">Slack/AI Config</button>
+                <button class="nav-btn" data-tab="sandbox-tab">Sandbox Simulator</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- Tab 1: Candidates Dashboard -->
+        <div id="candidates-tab" class="tab-pane active">
+            <!-- Metrics Row -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <span class="m-title">Total Candidates</span>
+                    <h3 id="metric-total">0</h3>
+                </div>
+                <div class="metric-card">
+                    <span class="m-title">Shortlisted</span>
+                    <h3 id="metric-shortlisted" class="text-success">0</h3>
+                </div>
+                <div class="metric-card">
+                    <span class="m-title">Interviewing</span>
+                    <h3 id="metric-interviewing" class="text-primary">0</h3>
+                </div>
+                <div class="metric-card">
+                    <span class="m-title">Bot Status</span>
+                    <h3 id="metric-bot-status" class="text-warning">Disconnected</h3>
+                </div>
+            </div>
+
+            <!-- Candidates Grid / Table -->
+            <div class="section-card">
+                <div class="section-header-flex">
+                    <div>
+                        <h2>Candidate Pipelines</h2>
+                        <p class="subtitle">Real-time parsed CV metrics and feedback logs received from Slack Bot.</p>
+                    </div>
+                    <button id="btn-refresh" class="btn btn-secondary">🔄 Refresh</button>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Candidate</th>
+                                <th>Email</th>
+                                <th class="text-center">AI Fit Score</th>
+                                <th>Pipeline Status</th>
+                                <th>Parsed Date</th>
+                                <th class="text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="candidates-table-body">
+                            <!-- Dynamic rows loaded here -->
+                            <tr><td colspan="6" class="text-center">Loading candidates...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Settings Configuration -->
+        <div id="settings-tab" class="tab-pane">
+            <div class="section-card max-width-md">
+                <h2>Slack & LLM Service Configuration</h2>
+                <p class="subtitle">Specify credentials below. The application will hot-reload connection credentials upon saving.</p>
+                
+                <form id="settings-form" class="form-container">
+                    <div class="form-group">
+                        <label for="set-gemini-key">Google Gemini API Key</label>
+                        <input type="password" id="set-gemini-key" placeholder="AI-screening fallback regex used if empty">
+                        <span class="help-text">Obtained from Google AI Studio. Used for CV screening and parsing raw feedback.</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="set-slack-bot">Slack Bot Token (xoxb)</label>
+                        <input type="password" id="set-slack-bot" placeholder="xoxb-...">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="set-slack-app">Slack App-Level Token (xapp)</label>
+                        <input type="password" id="set-slack-app" placeholder="xapp-...">
+                        <span class="help-text">Required for Socket Mode WebSocket listener connections.</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="set-slack-channel">Slack Target Channel ID</label>
+                        <input type="text" id="set-slack-channel" placeholder="e.g. C06T8A155K">
+                        <span class="help-text">The channel where the bot pushes candidate CV card alerts.</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full">Save Configuration</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tab 3: Sandbox Simulator -->
+        <div id="sandbox-tab" class="tab-pane">
+            <div class="sandbox-grid">
+                <!-- Watchdog Simulation -->
+                <div class="section-card">
+                    <h2>Simulate CV Upload Watchdog</h2>
+                    <p class="subtitle">Write a candidate name to auto-generate a mock PDF in the watched directory. The background watch observer will automatically capture, parse, and alert Slack.</p>
+                    
+                    <div class="form-container">
+                        <div class="form-group">
+                            <label for="sim-cv-name">Candidate Full Name</label>
+                            <input type="text" id="sim-cv-name" placeholder="e.g. Dave Miller">
+                        </div>
+                        <button id="btn-sim-upload" class="btn btn-primary">Simulate Folder PDF Drop</button>
+                    </div>
+                </div>
+
+                <!-- Slack Event Simulation -->
+                <div class="section-card">
+                    <h2>Simulate Incoming Slack Message</h2>
+                    <p class="subtitle">Simulate what a hiring manager would send as a direct message (DM) to the Slack bot. The API will parse it using the AI engine and link it to the candidate profile.</p>
+                    
+                    <div class="form-container">
+                        <div class="form-group">
+                            <label for="sim-slack-text">Unstructured Chat Message</label>
+                            <textarea id="sim-slack-text" rows="4" placeholder="Feedback for Dave Miller: He was exceptional on React hooks, answered all design queries cleanly. Strong hire recommendation. Score: 92/100"></textarea>
+                        </div>
+                        <button id="btn-sim-slack" class="btn btn-secondary">Simulate Slack Bot Webhook</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Detail View -->
+    <div id="detail-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" id="btn-close-modal">&times;</span>
+            <div class="modal-grid">
+                <div class="candidate-overview">
+                    <div class="modal-profile-header">
+                        <div class="modal-avatar" id="mod-avatar">??</div>
+                        <div>
+                            <h2 id="mod-name">Candidate Name</h2>
+                            <p id="mod-contact">Email & Phone</p>
+                        </div>
+                        <div class="modal-score" id="mod-score">0%</div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h3>AI Fit Summary</h3>
+                        <p id="mod-summary">Loading candidate summary...</p>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>Skill Mapping</h3>
+                        <div class="skills-block-grid">
+                            <div>
+                                <h5>Matched Skills</h5>
+                                <div id="mod-skills-matched" class="skills-list"></div>
+                            </div>
+                            <div>
+                                <h5>Missing/Weak Skills</h5>
+                                <div id="mod-skills-missing" class="skills-list text-danger"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="candidate-actions-feedback">
+                    <div class="detail-section">
+                        <h3>Pipeline Control</h3>
+                        <div class="pipeline-buttons">
+                            <button class="btn btn-secondary status-btn" data-status="Shortlisted">Shortlist</button>
+                            <button class="btn btn-secondary status-btn" data-status="Interviewing">Schedule Interview</button>
+                            <button class="btn btn-secondary status-btn" data-status="Hired">Hire</button>
+                            <button class="btn btn-secondary status-btn btn-danger" data-status="Disqualified">Disqualify</button>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>Logged Feedback History</h3>
+                        <div id="feedback-timeline" class="timeline">
+                            <!-- Feedbacks loaded dynamically -->
+                        </div>
+                        
+                        <!-- Add manual feedback -->
+                        <h4 class="mt-4">Register Manual Feedback</h4>
+                        <form id="feedback-form" class="form-container form-small">
+                            <div class="form-group">
+                                <input type="text" id="feed-interviewer" placeholder="Interviewer Name" required>
+                            </div>
+                            <div class="form-row-flex">
+                                <select id="feed-verdict" required>
+                                    <option value="HIRE">Verdict: HIRE</option>
+                                    <option value="NO_HIRE">Verdict: NO HIRE</option>
+                                </select>
+                                <input type="number" id="feed-score" placeholder="Score (0-100)" min="0" max="100" required>
+                            </div>
+                            <div class="form-group">
+                                <textarea id="feed-comments" placeholder="Write feedback comments..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-full">Save Feedback</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <p>© 2026 Employment Hero Slack Integration Demo. Engineered for AI-Native scalability.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
